@@ -1,10 +1,11 @@
 {
   "name": "Ghi Điểm Bài Pro",
   "short_name": "Ghi Điểm Bài",
-  "description": "Ghi điểm Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Sổ nợ / Đã trả và chia sẻ bảng điểm.",
+  "description": "Ghi điểm Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Sổ nợ / Đã trả, ảnh đại diện, lịch sử sửa/xóa & Thùng rác — chạy offline trên iPhone & Android.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F7F5F0",
   "theme_color": "#14533D",
   "lang": "vi",

@@ -2,132 +2,57 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#14533D" />
-  <meta name="description" content="Ghi Điểm Bài Pro — Ghi điểm Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Sổ nợ / Đã trả, ảnh đại diện & lịch sử sửa/xóa." />
-  <title>Ghi Điểm Bài Pro — Tải App & Ghi Điểm Online</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ghi Điểm Bài" />
+  <meta name="description" content="Ghi Điểm Bài Pro — Đầy đủ tính năng trên iPhone & Android: Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Sổ nợ / Đã trả, ảnh đại diện & lịch sử sửa/xóa." />
+  <title>Ghi Điểm Bài Pro</title>
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-wrap">
-      <img src="./icons/icon-192.png" alt="Ghi Điểm Bài Pro" class="brand-icon" />
-      <div>
-        <div class="brand-name">Ghi Điểm Bài Pro</div>
-        <div class="brand-sub">v1.0.0 · Android APK &amp; Web App</div>
-      </div>
-    </div>
-    <button id="themeToggle" class="icon-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
-  </header>
+  <div id="app" class="app-shell">
+    <main id="screenRoot" class="screen-root"></main>
 
-  <main class="container">
-    <!-- Hero + Install Buttons -->
-    <section class="hero">
-      <span class="eyebrow">MIỄN PHÍ · OFFLINE-FIRST · KHÔNG QUẢNG CÁO</span>
-      <h1>Ghi điểm Tiến Lên, Xì Lách &amp; Sổ nợ cực nhanh</h1>
-      <p class="hero-desc">
-        Hỗ trợ nhiều người chơi (xoay vòng), dải mức nhanh <strong>1k · 2k · 5k · 10k · 20k · 50k</strong>,
-        Sổ nợ <em>Chưa trả / Trả 1 phần / Đã trả</em>, lịch sử sửa/xóa minh bạch và ảnh đại diện người chơi.
-      </p>
-      <div class="cta-row">
-        <a
-          id="btnDownloadApk"
-          class="btn btn-white"
-          href="https://github.com/ngochdusi/ghidiem/releases/latest/download/GhiDiemBaiPro-release.apk"
-          rel="noopener"
-        >
-          <span>⬇</span>
-          <span>Tải APK Android <small>(47.97 MB)</small></span>
-        </a>
-        <button id="btnInstallPwa" class="btn btn-gold" type="button">
-          <span>📲</span>
-          <span id="installPwaLabel">Cài đặt Web App</span>
-        </button>
-      </div>
-      <div id="installHint" class="install-hint">
-        Trên <strong>iPhone/iPad (Safari)</strong>: nhấn nút <strong>Chia sẻ (⬆)</strong> → chọn <strong>Thêm vào Màn hình chính</strong>.
-      </div>
-    </section>
+    <!-- Bottom 5-Tab Navigation (matches Android APK 1:1) -->
+    <nav id="tabBar" class="tab-bar" aria-label="Điều hướng chính">
+      <button class="tab-item active" data-tab="home" type="button">
+        <span class="tab-ico">🎮</span>
+        <span class="tab-lbl">Bàn chơi</span>
+      </button>
+      <button class="tab-item" data-tab="debts" type="button">
+        <span class="tab-ico">💳</span>
+        <span class="tab-lbl">Ghi nợ</span>
+      </button>
+      <button class="tab-item" data-tab="history" type="button">
+        <span class="tab-ico">🕒</span>
+        <span class="tab-lbl">Lịch sử</span>
+      </button>
+      <button class="tab-item" data-tab="players" type="button">
+        <span class="tab-ico">👥</span>
+        <span class="tab-lbl">Người chơi</span>
+      </button>
+      <button class="tab-item" data-tab="settings" type="button">
+        <span class="tab-ico">⚙️</span>
+        <span class="tab-lbl">Cài đặt</span>
+      </button>
+    </nav>
+  </div>
 
-    <!-- Interactive Quick Scorer / Debt Demo (PWA) -->
-    <section class="card">
-      <div class="tabs">
-        <button class="tab active" data-tab="board" type="button">Bàn ghi nhanh</button>
-        <button class="tab" data-tab="debt" type="button">Sổ nợ / Đã trả</button>
-        <button class="tab" data-tab="features" type="button">Tính năng bản APK</button>
-      </div>
+  <!-- Full-screen / Bottom-sheet Modal Overlay -->
+  <div id="modalRoot" class="modal-overlay hidden"></div>
 
-      <!-- Tab: Quick Board -->
-      <div id="tab-board" class="tab-panel active">
-        <div class="row-between">
-          <div class="game-pills" id="gamePills">
-            <button class="pill active" data-game="tien_len_mn" type="button">Tiến Lên</button>
-            <button class="pill" data-game="tien_len_dem_la" type="button">Đếm lá</button>
-            <button class="pill" data-game="xi_lach" type="button">Xì Lách</button>
-            <button class="pill" data-game="custom" type="button">Tự do</button>
-          </div>
-          <span id="roundBadge" class="badge">Ván #0</span>
-        </div>
+  <!-- Toast with Undo Support -->
+  <div id="toastRoot" class="toast-wrap hidden"></div>
 
-        <div class="stake-section">
-          <div class="row-between">
-            <span class="label">Mức nhanh</span>
-            <strong id="stakeDisplay" class="stake-value">10k</strong>
-          </div>
-          <div class="chip-row" id="stakeChips"></div>
-        </div>
+  <!-- Hidden file inputs for Avatar & Backup JSON -->
+  <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="backupFileInput" type="file" accept="application/json,.json" class="hidden" />
 
-        <div id="playersList" class="players-list"></div>
-
-        <div class="add-player-row">
-          <input id="newPlayerInput" type="text" placeholder="Thêm tên người chơi..." />
-          <button id="btnAddPlayer" class="btn btn-primary btn-sm" type="button">+ Thêm</button>
-        </div>
-
-        <div class="actions-row">
-          <button id="btnRecordRound" class="btn btn-primary" type="button">Lưu ván nhanh (demo)</button>
-          <button id="btnResetBoard" class="btn btn-outline" type="button">Đặt lại</button>
-        </div>
-        <div id="boardMsg" class="status-msg"></div>
-      </div>
-
-      <!-- Tab: Quick Debt Ledger -->
-      <div id="tab-debt" class="tab-panel">
-        <div class="debt-form">
-          <div class="debt-grid">
-            <input id="debtFrom" type="text" placeholder="Người nợ (vd: Minh)" />
-            <input id="debtTo" type="text" placeholder="Người nhận (vd: Ngọc)" />
-          </div>
-          <div class="chip-row" id="debtChips"></div>
-          <div class="actions-row">
-            <input id="debtNote" type="text" placeholder="Ghi chú (vd: Bàn Xì Lách)" />
-            <button id="btnAddDebt" class="btn btn-primary btn-sm" type="button">+ Ghi nợ</button>
-          </div>
-        </div>
-        <div id="debtList" class="debt-list"></div>
-      </div>
-
-      <!-- Tab: Features -->
-      <div id="tab-features" class="tab-panel">
-        <ul class="feat-list">
-          <li><strong>Đa trò bài:</strong> Tiến Lên Miền Nam, Đếm lá, Xì Lách / Xì Dách (Nhà cái vs Con, hệ số ×2/×3), Ba Cây, Sâm Lốc, TL Miền Bắc, Phỏm, Tự do.</li>
-          <li><strong>Chọn mức tiền nhanh:</strong> <code>1k · 2k · 5k · 10k · 20k · 50k</code>, nhập tùy chỉnh, cộng dồn, đổi giữa <code>10k</code> và <code>10.000</code>.</li>
-          <li><strong>Sổ nợ &amp; Đã trả:</strong> Tự đẩy từ chốt sổ bàn (chống trùng), <em>Chưa trả / Trả 1 phần / Đã trả / Đã hủy</em>, nhắc nợ lịch sự, tổng hợp <em>Ai nợ tôi / Tôi nợ ai</em>.</li>
-          <li><strong>Người chơi có hình ảnh:</strong> Chụp camera hoặc chọn từ thư viện, cắt vuông 1:1, lưu offline bền vững.</li>
-          <li><strong>Lịch sử &amp; Minh bạch:</strong> Bảng kẻ ô (Matrix), sửa/xóa ván có Nhật ký (<em>trước → sau</em>), Thùng rác khôi phục, Sao lưu JSON &amp; Xuất ảnh PNG gửi Zalo.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <strong>Ghi Điểm Bài Pro</strong> · Phát triển bởi <strong>Nguyễn Đức Ngọc</strong><br />
-    Bản quyền © 2026 Nguyễn Đức Ngọc · <a href="https://github.com/ngochdusi/ghidiem/releases" target="_blank" rel="noopener">GitHub Releases</a>
-  </footer>
-
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

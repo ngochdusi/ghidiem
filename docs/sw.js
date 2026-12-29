@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghidiem-bai-pro-v1';
+const CACHE_NAME = 'ghidiem-bai-pro-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,19 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/favicon.png',
+  './js/store.js',
+  './js/core/index.js',
+  './js/core/constants.js',
+  './js/core/validators.js',
+  './js/core/games/tienLen.js',
+  './js/core/games/xiLach.js',
+  './js/core/eventCalculator.js',
+  './js/core/scoreEngine.js',
+  './js/core/ranking.js',
+  './js/core/aggregator.js',
+  './js/core/settlement.js',
+  './js/core/debtEngine.js',
+  './js/core/auditDiff.js',
 ];
 
 self.addEventListener('install', (event) => {
