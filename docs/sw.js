@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghidiem-bai-pro-v2';
+const CACHE_NAME = 'ghidiem-bai-pro-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -42,16 +42,16 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Network-first so users always get the newest version when online, while staying 100% offline-capable
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
+    fetch(req)
+      .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, clone));
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });

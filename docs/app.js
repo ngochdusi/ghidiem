@@ -644,7 +644,7 @@ function renderMatchBoard(root, matchId) {
         <h2>${esc(match.title)}</h2>
         <div class="sub-header-sub">${gameBadgeHtml(match.gameType)}<span>Ván #${rounds.length} · ${match.players.length} người</span></div>
       </div>
-      <button class="icon-btn" id="mbJoin" title="Thêm người vào giữa bàn" type="button">➕👤</button>
+      <button class="icon-btn" id="mbJoin" title="Thêm người vào giữa bàn" style="width:auto;padding:0 6px;font-size:13px;font-weight:800;white-space:nowrap;color:var(--primary)" type="button">+👤</button>
       <button class="icon-btn" id="mbDel" title="Xóa tạm bàn" type="button">🗑️</button>
     </div>
 
