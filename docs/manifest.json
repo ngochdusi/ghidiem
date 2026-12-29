@@ -1,0 +1,24 @@
+{
+  "name": "Ghi Điểm Bài Pro",
+  "short_name": "Ghi Điểm Bài",
+  "description": "Ghi điểm Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Sổ nợ / Đã trả và chia sẻ bảng điểm.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#14533D",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
