@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghidiem-bai-pro-v3';
+const CACHE_NAME = 'ghidiem-bai-pro-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/favicon.png',
   './js/store.js',
+  './js/icons.js',
   './js/core/index.js',
   './js/core/constants.js',
   './js/core/validators.js',

@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#14533D" />
+  <meta name="theme-color" content="#F4F4F2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Ghi Điểm Bài" />
-  <meta name="description" content="Ghi Điểm Bài Pro — Đầy đủ tính năng trên iPhone & Android: Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Sổ nợ / Đã trả, ảnh đại diện & lịch sử sửa/xóa." />
+  <meta name="description" content="Sổ ghi điểm bài Tiến Lên, Đếm lá, Xì Lách và quản lý công nợ gọn gàng, chạy offline." />
   <title>Ghi Điểm Bài Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -18,38 +21,34 @@
   <div id="app" class="app-shell">
     <main id="screenRoot" class="screen-root"></main>
 
-    <!-- Bottom 5-Tab Navigation (matches Android APK 1:1) -->
-    <nav id="tabBar" class="tab-bar" aria-label="Điều hướng chính">
+    <!-- Minimal 5-Tab Bar with crisp monochrome SVG icons -->
+    <nav id="tabBar" class="tab-bar" aria-label="Điều hướng">
       <button class="tab-item active" data-tab="home" type="button">
-        <span class="tab-ico">🎮</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="12" height="17" rx="2"/><path d="M16 6l4 1-3 14-4-1"/></svg>
         <span class="tab-lbl">Bàn chơi</span>
       </button>
       <button class="tab-item" data-tab="debts" type="button">
-        <span class="tab-ico">💳</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
         <span class="tab-lbl">Ghi nợ</span>
       </button>
       <button class="tab-item" data-tab="history" type="button">
-        <span class="tab-ico">🕒</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span class="tab-lbl">Lịch sử</span>
       </button>
       <button class="tab-item" data-tab="players" type="button">
-        <span class="tab-ico">👥</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a4.5 4.5 0 0 1 5 4.5"/></svg>
         <span class="tab-lbl">Người chơi</span>
       </button>
       <button class="tab-item" data-tab="settings" type="button">
-        <span class="tab-ico">⚙️</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="8" cy="7" r="2" fill="var(--tab-bg)"/><circle cx="15" cy="12" r="2" fill="var(--tab-bg)"/><circle cx="10" cy="17" r="2" fill="var(--tab-bg)"/></svg>
         <span class="tab-lbl">Cài đặt</span>
       </button>
     </nav>
   </div>
 
-  <!-- Full-screen / Bottom-sheet Modal Overlay -->
   <div id="modalRoot" class="modal-overlay hidden"></div>
-
-  <!-- Toast with Undo Support -->
   <div id="toastRoot" class="toast-wrap hidden"></div>
 
-  <!-- Hidden file inputs for Avatar & Backup JSON -->
   <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
   <input id="backupFileInput" type="file" accept="application/json,.json" class="hidden" />
 

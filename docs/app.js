@@ -41,6 +41,8 @@ import {
   generateSummaryPngBlob,
 } from './js/store.js';
 
+import { ICON, GAME_SUIT } from './js/icons.js';
+
 // ---------- APP STATE ----------
 let db = loadDb();
 let currentTab = 'home'; // home | debts | history | players | settings
@@ -54,17 +56,6 @@ let toastTimer = null;
 let avatarCallback = null;
 
 const APK_URL = 'https://github.com/ngochdusi/ghidiem/releases/latest/download/GhiDiemBaiPro-release.apk';
-
-const GAME_EMOJI = {
-  tien_len_mn: '🃏',
-  tien_len_dem_la: '🔢',
-  xi_lach: '♦️',
-  ba_cay: '✨',
-  sam_loc: '⚡',
-  tien_len_mb: '🛡️',
-  phom: '🀄',
-  custom: '✏️',
-};
 
 function esc(str) {
   return String(str ?? '')
@@ -140,7 +131,7 @@ function applyTheme() {
   document.body.classList.toggle('dark', isDark);
   document.body.classList.toggle('large-text', Boolean(db.settings.largeText));
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0F1714' : '#14533D');
+  if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0E0F0F' : '#F4F4F2');
 }
 
 function showToast(msg, type = 'info', opts = {}) {
@@ -174,10 +165,8 @@ function avatarHtml(name, uri, colorHex = '#14533D', size = 36, ring = null) {
 
 function gameBadgeHtml(gameType) {
   const g = getGameType(gameType);
-  const isDark = document.body.classList.contains('dark');
-  const bg = isDark ? g.darkTint : g.tint;
-  const fg = isDark ? '#F3F1EC' : g.color;
-  return `<span class="badge" style="background:${bg};color:${fg}">${GAME_EMOJI[g.id] || '🎲'} ${esc(g.shortName)}</span>`;
+  const s = GAME_SUIT[g.id] || GAME_SUIT.custom;
+  return `<span class="badge b-muted"><span style="color:${s.color};font-weight:800">${s.mark}</span> ${esc(g.shortName)}</span>`;
 }
 
 function quickChipsHtml(idPrefix, currentVal, { dense = false, allowAdd = false, maxAmount = null, fullLabel = null } = {}) {
@@ -278,86 +267,89 @@ function renderHome(root) {
   const activeMatches = allMatches.filter((m) => m.status === 'in_progress');
   const hero = activeMatches[0] || null;
   const quickGames = GAME_TYPES.slice(0, 3);
-  const isDark = document.body.classList.contains('dark');
 
   const heroHtml = hero
     ? `
-      <div class="hero">
-        <div class="hero-top">
-          <span class="hero-eyebrow">● ĐANG DIỄN RA</span>
+      <div class="active-sheet">
+        <div class="active-meta">
+          <span class="live-tag"><span class="live-dot"></span>Đang chơi</span>
           <span>${hero.summary.roundCount} ván · ${hero.players.length} người</span>
         </div>
-        <h2 class="hero-title">${esc(hero.title)}</h2>
-        ${hero.summary.leaderboard.slice(0, 3).map((p) => `
-          <div class="hero-pill">
-            ${avatarHtml(p.name, p.avatarUri, p.colorHex, 26, p.rank === 1 ? '#E3B857' : null)}
-            <span style="flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
-            <strong class="tnum" style="color:${p.totalScore >= 0 ? '#A7F3D0' : '#FECACA'}">${fmt(p.totalScore, { signed: true })}</strong>
-          </div>
-        `).join('')}
-        <div class="hero-actions">
-          <button class="btn btn-white btn-sm" id="heroContinue" type="button">▶ Tiếp tục bàn</button>
-          <button class="btn btn-ghost-white btn-sm" id="heroNew" type="button">+ Bàn mới</button>
+        <h2 class="active-title">${esc(hero.title)}</h2>
+        <div class="active-rows">
+          ${hero.summary.leaderboard.slice(0, 3).map((p) => `
+            <div class="active-player-line">
+              ${avatarHtml(p.name, p.avatarUri, p.colorHex, 26, p.rank === 1 ? '#8F6419' : null)}
+              <span style="flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+              <strong class="tnum ${p.totalScore > 0 ? 'pos' : p.totalScore < 0 ? 'neg' : 'sec'}">${fmt(p.totalScore, { signed: true })}</strong>
+            </div>
+          `).join('')}
+        </div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn btn-primary btn-sm" id="heroContinue" style="flex:1.4" type="button">${ICON.play('ico ico-sm')} Tiếp tục bàn</button>
+          <button class="btn btn-outline btn-sm" id="heroNew" style="flex:1" type="button">Bàn mới</button>
         </div>
       </div>`
     : `
-      <div class="hero">
-        <span class="hero-eyebrow">GHI ĐIỂM BÀI PRO · FULL IPHONE &amp; ANDROID</span>
-        <h2 class="hero-title">Chưa có bàn đang chơi</h2>
-        <p class="hero-sub">Đủ chức năng như bản APK: Tiến Lên, Đếm lá, Xì Lách (Nhà cái vs Con), Bảng kẻ ô, Sổ nợ trả 1 phần, ảnh đại diện &amp; Thùng rác.</p>
-        <div class="hero-actions">
-          <button class="btn btn-white btn-sm" id="heroNew" type="button">+ Tạo bàn đầu tiên</button>
-          <a class="btn btn-ghost-white btn-sm" href="${APK_URL}" rel="noopener">⬇ Tải APK Android</a>
+      <div class="active-sheet">
+        <div class="active-meta"><span>Chưa có bàn đang mở</span><span>Offline</span></div>
+        <h2 class="active-title">Bắt đầu ghi điểm</h2>
+        <div class="sec" style="font-size:13px">Chọn trò chơi bên dưới hoặc tạo bàn mới để theo dõi điểm và công nợ.</div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn btn-primary btn-sm" id="heroNew" type="button">${ICON.plus('ico ico-sm')} Tạo bàn mới</button>
+          <a class="btn btn-outline btn-sm" href="${APK_URL}" rel="noopener">${ICON.download('ico ico-sm')} APK Android</a>
         </div>
       </div>`;
 
   const matchesHtml = allMatches.length === 0
-    ? `<div class="empty"><div class="empty-ico">🃏</div><strong>Bắt đầu cuộc chơi mới</strong><span class="sec">Chọn Tiến Lên, Đếm lá hoặc Xì Lách ở trên để tạo bàn siêu nhanh.</span></div>`
-    : allMatches.slice(0, 12).map((m) => {
+    ? `<div class="group"><div class="empty"><strong>Chưa có lịch sử bàn chơi</strong><span>Các bàn bạn tạo sẽ được lưu tại đây.</span></div></div>`
+    : `<div class="group">${allMatches.slice(0, 12).map((m) => {
         const leader = m.summary.leaderboard[0];
         return `
-          <div class="card" data-open-match="${m.id}" style="cursor:pointer">
+          <div class="group-item" data-open-match="${m.id}" style="flex-direction:column;align-items:stretch;gap:6px">
             <div class="between">
               <strong style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.title)}</strong>
               <span class="badge ${m.status === 'in_progress' ? 'b-primary' : 'b-muted'}">${m.status === 'in_progress' ? 'Đang chơi' : 'Đã chốt'}</span>
             </div>
             <div class="between">
               ${gameBadgeHtml(m.gameType)}
-              <span class="muted" style="font-size:11px">${m.summary.roundCount} ván · ${formatDateShort(m.updatedAt)}</span>
+              <span class="muted" style="font-size:11.5px">${m.summary.roundCount} ván · ${formatDateShort(m.updatedAt)}</span>
             </div>
             <div class="between">
               <div class="avatar-overlap">
-                ${m.players.slice(0, 5).map((p) => avatarHtml(p.name, p.avatarUri, p.colorHex, 24)).join('')}
+                ${m.players.slice(0, 5).map((p) => avatarHtml(p.name, p.avatarUri, p.colorHex, 22)).join('')}
               </div>
-              ${leader && m.summary.roundCount > 0 ? `<span class="sec" style="font-size:12px">#1 ${esc(leader.name)}: <strong class="tnum ${leader.totalScore >= 0 ? 'pos' : 'neg'}">${fmt(leader.totalScore, { signed: true })}</strong></span>` : ''}
+              ${leader && m.summary.roundCount > 0 ? `<span class="sec" style="font-size:12px">#1 ${esc(leader.name)} <strong class="tnum ${leader.totalScore >= 0 ? 'pos' : 'neg'}">${fmt(leader.totalScore, { signed: true })}</strong></span>` : ''}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('')}</div>`;
 
   root.innerHTML = `
     <div class="top-row">
       <div>
-        <h1 class="page-title">Ghi Điểm Bài Pro</h1>
-        <div class="page-sub">Đầy đủ tính năng offline trên iPhone &amp; Android</div>
+        <h1 class="page-title">Bàn chơi</h1>
+        <div class="page-sub">Sổ ghi điểm cá nhân</div>
       </div>
-      <button class="icon-btn solid" id="topNewBtn" type="button">+</button>
+      <button class="icon-btn primary-fill" id="topNewBtn" aria-label="Tạo bàn mới" type="button">${ICON.plus()}</button>
     </div>
     ${heroHtml}
     <div class="sec-row">
-      <h3 class="sec-title">Tạo nhanh theo trò chơi</h3>
-      <button class="chip dense" id="moreGamesBtn" type="button">Xem thêm</button>
+      <h3 class="sec-title">Tạo nhanh</h3>
+      <button class="btn-soft" id="moreGamesBtn" style="border:none;border-radius:7px;padding:4px 10px;font-family:inherit;font-size:12px;font-weight:600;color:var(--text-sec);cursor:pointer" type="button">Tất cả trò</button>
     </div>
     <div class="quick-grid">
-      ${quickGames.map((g) => `
-        <div class="quick-tile" data-new-game="${g.id}">
-          <div class="quick-ico" style="background:${isDark ? g.darkTint : g.tint}">${GAME_EMOJI[g.id]}</div>
-          <div class="quick-name">${esc(g.shortName)}</div>
-          <div class="quick-sub">${g.mode === 'dealer' ? 'Nhà cái' : g.mode === 'counting' ? 'Đếm lá' : 'Xếp hạng'}</div>
-        </div>
-      `).join('')}
+      ${quickGames.map((g) => {
+        const suit = GAME_SUIT[g.id] || GAME_SUIT.custom;
+        return `
+          <div class="quick-tile" data-new-game="${g.id}">
+            <div class="suit-mark" style="color:${suit.color}">${suit.mark}</div>
+            <div class="quick-name">${esc(g.shortName)}</div>
+            <div class="quick-sub">${g.mode === 'dealer' ? 'Nhà cái' : g.mode === 'counting' ? 'Đếm lá' : 'Xếp hạng'}</div>
+          </div>`;
+      }).join('')}
     </div>
-    <h3 class="sec-title" style="margin-top:4px">Bàn gần đây</h3>
+    <div class="sec-row"><h3 class="sec-title">Bàn gần đây</h3></div>
     ${matchesHtml}
   `;
 
@@ -394,12 +386,15 @@ function openNewMatchModal(initialGameType = 'tien_len_mn') {
     const sheet = openModal(`
       <div class="modal-head">
         <h3>Tạo bàn mới</h3>
-        <button class="icon-btn" id="mClose" type="button">✕</button>
+        <button class="icon-btn" id="mClose" type="button">${ICON.close()}</button>
       </div>
       <div class="modal-body">
         <div class="sec-label" style="margin:0">Chọn trò chơi</div>
         <div class="hscroll" style="flex-wrap:wrap">
-          ${GAME_TYPES.map((gt) => `<button class="chip ${gt.id === state.gameType ? 'active' : ''}" data-gt="${gt.id}" type="button">${GAME_EMOJI[gt.id]} ${esc(gt.shortName)}</button>`).join('')}
+          ${GAME_TYPES.map((gt) => {
+            const s = GAME_SUIT[gt.id] || GAME_SUIT.custom;
+            return `<button class="chip ${gt.id === state.gameType ? 'active' : ''}" data-gt="${gt.id}" type="button">${gt.id === state.gameType ? '' : `<span style="color:${s.color};margin-right:3px">${s.mark}</span>`}${esc(gt.shortName)}</button>`;
+          }).join('')}
         </div>
         <div class="sec" style="font-size:12px">${esc(g.description)}</div>
 
@@ -447,7 +442,7 @@ function openNewMatchModal(initialGameType = 'tien_len_mn') {
               <div class="card card-row" data-toggle-p="${p.id}" style="cursor:pointer;padding:10px 12px;border-color:${sel ? 'var(--primary)' : 'var(--border)'};background:${sel ? 'var(--primary-soft)' : 'var(--surface)'}">
                 ${avatarHtml(p.name, p.avatarUri, p.colorHex, 34)}
                 <strong style="flex:1">${esc(p.name)}${p.isMe ? ' (Tôi)' : ''}</strong>
-                <span style="font-size:18px;color:${sel ? 'var(--primary)' : 'var(--text-muted)'}">${sel ? '☑' : '☐'}</span>
+                <span style="color:${sel ? 'var(--primary)' : 'var(--text-muted)'}">${sel ? ICON.checkBox('ico') : ICON.emptyBox('ico')}</span>
               </div>
             `;
           }).join('')}
@@ -612,7 +607,7 @@ function renderMatchBoard(root, matchId) {
     `;
 
   const roundsHtml = rounds.length === 0
-    ? `<div class="empty"><div class="empty-ico">📝</div><strong>Chưa có ván nào</strong><span class="sec">Bấm "+ Ghi ván mới" bên dưới để bắt đầu nhập điểm.</span></div>`
+    ? `<div class="empty"><strong>Chưa có ván nào</strong><span>Bấm "+ Ghi ván mới" bên dưới để bắt đầu nhập điểm.</span></div>`
     : [...rounds].reverse().map((r) => `
         <div class="card" style="gap:6px">
           <div class="between">
@@ -622,8 +617,8 @@ function renderMatchBoard(root, matchId) {
               ${r.netSum !== 0 ? `<span class="badge b-warn">Lệch ${fmt(r.netSum, { signed: true })}</span>` : ''}
             </div>
             <div class="row">
-              <button class="icon-btn" style="width:32px;height:32px;font-size:15px" data-edit-round="${r.id}" type="button">✏️</button>
-              <button class="icon-btn" style="width:32px;height:32px;font-size:15px" data-del-round="${r.id}" type="button">🗑️</button>
+              <button class="icon-btn" style="width:32px;height:32px" data-edit-round="${r.id}" aria-label="Sửa" type="button">${ICON.edit('ico ico-sm')}</button>
+              <button class="icon-btn" style="width:32px;height:32px;color:var(--negative)" data-del-round="${r.id}" aria-label="Xóa" type="button">${ICON.trash('ico ico-sm')}</button>
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -639,35 +634,35 @@ function renderMatchBoard(root, matchId) {
 
   root.innerHTML = `
     <div class="sub-header">
-      <button class="icon-btn" id="mbBack" type="button">←</button>
+      <button class="icon-btn" id="mbBack" aria-label="Quay lại" type="button">${ICON.back()}</button>
       <div class="sub-header-title">
         <h2>${esc(match.title)}</h2>
-        <div class="sub-header-sub">${gameBadgeHtml(match.gameType)}<span>Ván #${rounds.length} · ${match.players.length} người</span></div>
+        <div class="sub-header-sub">${gameBadgeHtml(match.gameType)}<span>${rounds.length} ván · ${match.players.length} người</span></div>
       </div>
-      <button class="icon-btn" id="mbJoin" title="Thêm người vào giữa bàn" style="width:auto;padding:0 6px;font-size:13px;font-weight:800;white-space:nowrap;color:var(--primary)" type="button">+👤</button>
-      <button class="icon-btn" id="mbDel" title="Xóa tạm bàn" type="button">🗑️</button>
+      <button class="icon-btn" id="mbJoin" title="Thêm người giữa bàn" type="button">${ICON.userPlus('ico')}</button>
+      <button class="icon-btn" id="mbDel" style="color:var(--negative)" title="Xóa tạm bàn" type="button">${ICON.trash('ico')}</button>
     </div>
 
     <div class="segment">
-      <button class="seg-btn ${boardViewMode === 'rank' ? 'active' : ''}" id="viewRank" type="button">🏆 Xếp hạng</button>
-      <button class="seg-btn ${boardViewMode === 'matrix' ? 'active' : ''}" id="viewMatrix" type="button">▦ Bảng kẻ ô</button>
+      <button class="seg-btn ${boardViewMode === 'rank' ? 'active' : ''}" id="viewRank" type="button">${ICON.list('ico ico-sm')} Xếp hạng</button>
+      <button class="seg-btn ${boardViewMode === 'matrix' ? 'active' : ''}" id="viewMatrix" type="button">${ICON.grid('ico ico-sm')} Bảng kẻ ô</button>
     </div>
 
     ${match.useKitty || match.summary.totalKitty !== 0 ? `
       <div class="card card-row card-kitty" style="padding:10px 14px">
-        <strong style="flex:1;color:var(--gold)">☕ Quỹ bàn tích lũy</strong>
+        <strong style="flex:1;color:var(--gold)">Quỹ bàn tích lũy</strong>
         <strong class="tnum" style="color:var(--gold);font-size:16px">${fmt(match.summary.totalKitty, { unit: match.unitLabel })}</strong>
       </div>
     ` : ''}
 
     ${boardHtml}
 
-    <h3 class="sec-title" style="margin-top:6px">Lịch sử từng ván (${rounds.length})</h3>
+    <h3 class="sec-title" style="margin-top:6px">Lịch sử ván (${rounds.length})</h3>
     <div style="padding-bottom:68px;display:flex;flex-direction:column;gap:8px">${roundsHtml}</div>
 
     <div class="sticky-actions">
-      <button class="btn btn-outline" id="mbSummary" style="flex:1" type="button">✓ Chốt sổ</button>
-      <button class="btn btn-primary" id="mbAddRound" style="flex:1.5" type="button">+ Ghi ván mới</button>
+      <button class="btn btn-outline" id="mbSummary" style="flex:1" type="button">${ICON.check('ico ico-sm')} Chốt sổ</button>
+      <button class="btn btn-primary" id="mbAddRound" style="flex:1.5" type="button">${ICON.plus('ico ico-sm')} Ghi ván mới</button>
     </div>
   `;
 
@@ -730,7 +725,7 @@ function openJoinMidMatchModal(matchId) {
   const existing = new Set(match.playerIds);
   const candidates = getPlayers().filter((p) => !existing.has(p.id));
   const sheet = openModal(`
-    <div class="modal-head"><h3>Thêm người vào giữa bàn</h3><button class="icon-btn" id="mClose" type="button">✕</button></div>
+    <div class="modal-head"><h3>Thêm người vào giữa bàn</h3><button class="icon-btn" id="mClose" type="button">${ICON.close()}</button></div>
     <div class="modal-body">
       <div class="sec" style="font-size:12px">Các ván trước đó của người mới sẽ tính là 0 / nghỉ.</div>
       ${candidates.length === 0
@@ -917,9 +912,9 @@ function openRoundEntryModal(matchId, editingRound = null) {
 
     const sheet = openModal(`
       <div class="modal-head">
-        <button class="icon-btn" id="mClose" type="button">✕</button>
+        <button class="icon-btn" id="mClose" type="button">${ICON.close()}</button>
         <h3>${editingRound ? `Sửa ván #${editingRound.roundNumber}` : `Ghi ván #${match.summary.roundCount + 1}`}</h3>
-        <span class="badge ${live.isBalanced ? 'b-pos' : 'b-warn'}">${live.isBalanced ? 'Tổng: 0 ✓' : `Lệch ${fmt(live.netSum, { signed: true })}`}</span>
+        <span class="badge ${live.isBalanced ? 'b-pos' : 'b-warn'}">${live.isBalanced ? 'Tổng: 0' : `Lệch ${fmt(live.netSum, { signed: true })}`}</span>
       </div>
       <div class="modal-body">
         ${allPlayers.length > 2 ? `
@@ -953,7 +948,7 @@ function openRoundEntryModal(matchId, editingRound = null) {
         ${st.events.map((ev, i) => `
           <div class="card card-row" style="padding:8px 12px">
             <span style="flex:1;font-size:12px"><strong>${esc(ev.label)}</strong>: ${ev.kind === 'all_to_one' ? `Cả làng → ${esc(nameMap[ev.toId])}` : ev.kind === 'one_to_all' ? `${esc(nameMap[ev.fromId])} → Cả làng` : `${esc(nameMap[ev.fromId])} → ${esc(nameMap[ev.toId])}`} (${fmt(ev.amount)})</span>
-            <button class="icon-btn" style="width:28px;height:28px;font-size:14px" data-rm-ev="${i}" type="button">✕</button>
+            <button class="icon-btn" style="width:28px;height:28px;color:var(--negative)" data-rm-ev="${i}" type="button">${ICON.close('ico ico-sm')}</button>
           </div>
         `).join('')}
         ${st.showEvForm ? `
@@ -1139,18 +1134,18 @@ function openMatchSummaryModal(matchId) {
   const g = getGameType(match.gameType);
 
   const sheet = openModal(`
-    <div class="modal-head"><h3>Chốt sổ &amp; Chia sẻ</h3><button class="icon-btn" id="mClose" type="button">✕</button></div>
+    <div class="modal-head"><h3>Chốt sổ &amp; Chia sẻ</h3><button class="icon-btn" id="mClose" type="button">${ICON.close()}</button></div>
     <div class="modal-body">
-      <div class="hero" style="text-align:center;padding:16px">
-        <span class="hero-eyebrow">GHI ĐIỂM BÀI PRO</span>
-        <h3 style="margin:0;font-size:19px">${esc(match.title)}</h3>
-        <div style="font-size:12px;opacity:.82">${esc(g.name)} · ${match.summary.roundCount} ván</div>
+      <div class="card" style="text-align:center;align-items:center;gap:4px;background:var(--bg)">
+        <span class="sec-label" style="margin:0">GHI ĐIỂM BÀI PRO</span>
+        <h3 style="margin:2px 0 0;font-size:18px;letter-spacing:-0.015em">${esc(match.title)}</h3>
+        <div class="muted" style="font-size:12px">${esc(g.name)} · ${match.summary.roundCount} ván</div>
       </div>
 
       <div class="card">
-        <strong>Bảng xếp hạng chung cuộc</strong>
+        <strong>Bảng xếp hạng</strong>
         ${leaders.map((p) => `
-          <div class="row" style="padding:4px 0;border-bottom:1px solid var(--border)">
+          <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)">
             <strong style="width:26px;color:${p.rank === 1 ? 'var(--gold)' : 'var(--text-muted)'}">#${p.rank}</strong>
             ${avatarHtml(p.name, p.avatarUri, p.colorHex, 30)}
             <strong style="flex:1">${esc(p.name)}</strong>
@@ -1161,17 +1156,17 @@ function openMatchSummaryModal(matchId) {
 
       ${settlement.transfers.length > 0 ? `
         <div class="card">
-          <strong>Chốt sổ đối trừ tối giản</strong>
-          ${settlement.transfers.map((t) => `<div style="font-size:13px">• ${esc(t.fromName)} → ${esc(t.toName)}: <strong class="tnum" style="color:var(--primary)">${fmt(t.amount, { unit: match.unitLabel })}</strong></div>`).join('')}
+          <strong>Đối trừ tối giản</strong>
+          ${settlement.transfers.map((t) => `<div style="font-size:13px">${esc(t.fromName)} → ${esc(t.toName)}: <strong class="tnum" style="color:var(--primary)">${fmt(t.amount, { unit: match.unitLabel })}</strong></div>`).join('')}
         </div>
       ` : ''}
 
       <div class="row">
-        <button class="btn btn-outline" id="sumCopy" style="flex:1" type="button">📋 Copy Zalo</button>
-        <button class="btn btn-primary" id="sumPng" style="flex:1" type="button">🖼️ Xuất ảnh PNG</button>
+        <button class="btn btn-outline" id="sumCopy" style="flex:1" type="button">${ICON.copy('ico ico-sm')} Copy tóm tắt</button>
+        <button class="btn btn-primary" id="sumPng" style="flex:1" type="button">${ICON.image('ico ico-sm')} Xuất ảnh PNG</button>
       </div>
-      <button class="btn btn-gold btn-block" id="sumPush" type="button">💳 Đẩy sang Sổ nợ &amp; Kết thúc bàn</button>
-      ${match.status === 'in_progress' ? `<button class="btn btn-soft btn-block" id="sumFinish" type="button">Chỉ chốt kết thúc bàn (không ghi nợ)</button>` : ''}
+      <button class="btn btn-gold btn-block" id="sumPush" type="button">${ICON.wallet('ico ico-sm')} Đẩy sang Sổ nợ &amp; Kết thúc</button>
+      ${match.status === 'in_progress' ? `<button class="btn btn-soft btn-block" id="sumFinish" type="button">Chỉ kết thúc bàn</button>` : ''}
     </div>
   `);
 
@@ -1268,26 +1263,27 @@ function renderDebts(root) {
   root.innerHTML = `
     <div class="top-row">
       <div>
-        <h1 class="page-title">Sổ ghi nợ</h1>
-        <div class="page-sub">${me ? `Tính theo: ${esc(me.name)} (Tôi)` : 'Đặt 1 người là "Tôi" ở tab Người chơi'}</div>
+        <h1 class="page-title">Ghi nợ</h1>
+        <div class="page-sub">${me ? `Theo hồ sơ ${esc(me.name)}` : 'Chọn 1 người là "Tôi" ở mục Người chơi'}</div>
       </div>
-      <button class="icon-btn solid" id="addDebtBtn" type="button">+</button>
+      <button class="icon-btn primary-fill" id="addDebtBtn" aria-label="Ghi nợ mới" type="button">${ICON.plus()}</button>
     </div>
 
-    <div class="sum-grid">
-      <div class="sum-box" style="background:var(--positive-soft);border-color:var(--positive)">
-        <div class="sum-lbl" style="color:var(--positive)">AI NỢ TÔI</div>
-        <div class="sum-val pos">${fmt(sum.receivable, { unit: db.settings.defaultUnitLabel })}</div>
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-lbl">Ai nợ tôi</div>
+        <div class="kpi-val ${sum.receivable > 0 ? 'pos' : ''}">${fmt(sum.receivable, { unit: db.settings.defaultUnitLabel })}</div>
       </div>
-      <div class="sum-box" style="background:var(--negative-soft);border-color:var(--negative)">
-        <div class="sum-lbl" style="color:var(--negative)">TÔI NỢ AI</div>
-        <div class="sum-val neg">${fmt(sum.payable, { unit: db.settings.defaultUnitLabel })}</div>
+      <div class="kpi-divider"></div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">Tôi nợ ai</div>
+        <div class="kpi-val ${sum.payable > 0 ? 'neg' : ''}">${fmt(sum.payable, { unit: db.settings.defaultUnitLabel })}</div>
       </div>
     </div>
 
-    <div class="card card-row between" style="padding:10px 14px">
-      <span class="sec" style="font-size:12px">Đã thu thực tế: <strong class="pos tnum">${fmt(sum.collected)}</strong></span>
-      <span class="muted" style="font-size:12px">Mở: ${sum.openCount + sum.partialCount} · Hủy: ${sum.voidedCount}</span>
+    <div class="between" style="padding:0 4px;font-size:12px">
+      <span class="sec">Đã thu: <strong class="tnum">${fmt(sum.collected)}</strong></span>
+      <span class="muted">Đang mở: ${sum.openCount + sum.partialCount} · Đã hủy: ${sum.voidedCount}</span>
     </div>
 
     ${offsets.length > 0 ? `
@@ -1304,7 +1300,7 @@ function renderDebts(root) {
     </div>
 
     ${filtered.length === 0
-      ? `<div class="empty"><div class="empty-ico">💳</div><strong>Chưa có khoản nợ nào</strong><span class="sec">Chốt sổ bàn hoặc bấm + góc trên để ghi nợ mới.</span></div>`
+      ? `<div class="group"><div class="empty"><strong>Chưa có khoản nợ nào</strong><span>Chốt sổ bàn chơi hoặc bấm dấu + để ghi nợ mới.</span></div></div>`
       : filtered.map((d) => {
           const f = pMap[d.fromPlayerId];
           const t = pMap[d.toPlayerId];
@@ -1372,7 +1368,7 @@ function openAddDebtModal() {
   function draw() {
     const pMap = getPlayerMap();
     const sheet = openModal(`
-      <div class="modal-head"><h3>Ghi nợ mới</h3><button class="icon-btn" id="mClose" type="button">✕</button></div>
+      <div class="modal-head"><h3>Ghi nợ mới</h3><button class="icon-btn" id="mClose" type="button">${ICON.close()}</button></div>
       <div class="modal-body">
         <div class="sec-label" style="margin:0">Người nợ (phải trả)</div>
         <div class="hscroll">${players.map((p) => `<button class="chip dense ${st.fromId === p.id ? 'neg' : ''}" data-from="${p.id}" type="button">${esc(p.name)}${p.isMe ? ' (Tôi)' : ''}</button>`).join('')}</div>
@@ -1427,9 +1423,9 @@ function openDebtDetailModal(debtId) {
     const sheet = openModal(`
       <div class="modal-head">
         <h3>Chi tiết công nợ</h3>
-        <button class="icon-btn" id="ddEdit" type="button">✏️</button>
-        <button class="icon-btn" id="ddDel" type="button">🗑️</button>
-        <button class="icon-btn" id="mClose" type="button">✕</button>
+        <button class="icon-btn" id="ddEdit" type="button">${ICON.edit('ico ico-sm')}</button>
+        <button class="icon-btn" id="ddDel" style="color:var(--negative)" type="button">${ICON.trash('ico ico-sm')}</button>
+        <button class="icon-btn" id="mClose" type="button">${ICON.close()}</button>
       </div>
       <div class="modal-body">
         <div class="card" style="text-align:center">
@@ -1464,7 +1460,7 @@ function openDebtDetailModal(debtId) {
         ` : ''}
 
         <div class="row">
-          <button class="btn btn-outline btn-sm" id="ddRemind" style="flex:1" type="button">💬 Copy nhắc nợ</button>
+          <button class="btn btn-outline btn-sm" id="ddRemind" style="flex:1" type="button">${ICON.copy('ico ico-sm')} Copy nhắc nợ</button>
           <button class="btn btn-soft btn-sm" id="ddVoid" style="flex:1" type="button">${d.status === DEBT_STATUS.VOIDED ? 'Bỏ hủy nợ' : 'Tha / Hủy nợ'}</button>
         </div>
 
@@ -1472,7 +1468,7 @@ function openDebtDetailModal(debtId) {
         ${d.repayments.length === 0 ? '<div class="muted" style="font-size:12px">Chưa có lần trả nào.</div>' : d.repayments.map((rp) => `
           <div class="card card-row" style="padding:10px 12px">
             <div style="flex:1"><strong class="pos tnum">+${fmt(rp.amount, { unit: d.unitLabel })}</strong><div class="muted" style="font-size:11px">${esc(rp.methodNote)} · ${formatDateShort(rp.paidAt)}</div></div>
-            <button class="icon-btn" style="width:32px;height:32px;font-size:15px" data-del-rp="${rp.id}" type="button">🗑️</button>
+            <button class="icon-btn" style="width:32px;height:32px;color:var(--negative)" data-del-rp="${rp.id}" type="button">${ICON.trash('ico ico-sm')}</button>
           </div>
         `).join('')}
       </div>
@@ -1561,27 +1557,27 @@ function renderHistory(root) {
 
   root.innerHTML = `
     <div class="top-row">
-      <h1 class="page-title">Lịch sử &amp; Nhật ký</h1>
-      <button class="chip ${trashCount > 0 ? 'gold' : ''}" id="openTrashBtn" type="button">🗑️ Thùng rác (${trashCount})</button>
+      <h1 class="page-title">Lịch sử</h1>
+      <button class="icon-btn-text" id="openTrashBtn" type="button">${ICON.trash('ico ico-sm')} Thùng rác (${trashCount})</button>
     </div>
     <div class="segment">
       <button class="seg-btn ${historyTab === 'matches' ? 'active' : ''}" id="htMatches" type="button">Bàn chơi (${matches.length})</button>
       <button class="seg-btn ${historyTab === 'audit' ? 'active' : ''}" id="htAudit" type="button">Sửa / Xóa (${db.auditLogs.length})</button>
     </div>
     ${historyTab === 'matches'
-      ? (matches.length === 0 ? '<div class="empty"><div class="empty-ico">🕒</div><strong>Chưa có lịch sử bàn</strong></div>' : matches.map((m) => {
+      ? (matches.length === 0 ? '<div class="group"><div class="empty"><strong>Chưa có lịch sử bàn</strong></div></div>' : `<div class="group">${matches.map((m) => {
           const leader = m.summary.leaderboard[0];
-          return `<div class="card" data-open-match="${m.id}" style="cursor:pointer">
+          return `<div class="group-item" data-open-match="${m.id}" style="flex-direction:column;align-items:stretch;gap:6px">
             <div class="between"><strong>${esc(m.title)}</strong><span class="muted" style="font-size:11px">${formatDateShort(m.updatedAt)}</span></div>
             <div class="between">${gameBadgeHtml(m.gameType)}<span class="sec" style="font-size:12px">${m.summary.roundCount} ván${leader && m.summary.roundCount > 0 ? ` · #1 ${esc(leader.name)} (${fmt(leader.totalScore, { signed: true })})` : ''}</span></div>
           </div>`;
-        }).join(''))
-      : (db.auditLogs.length === 0 ? '<div class="empty"><div class="empty-ico">📜</div><strong>Chưa có nhật ký</strong></div>' : db.auditLogs.slice(0, 80).map((log) => `
-          <div class="card" style="padding:10px 12px;gap:4px">
+        }).join('')}</div>`)
+      : (db.auditLogs.length === 0 ? '<div class="group"><div class="empty"><strong>Chưa có nhật ký</strong></div></div>' : `<div class="group">${db.auditLogs.slice(0, 80).map((log) => `
+          <div class="group-item static" style="flex-direction:column;align-items:stretch;gap:4px">
             <div class="between"><span class="badge ${log.action === 'delete' ? 'b-neg' : log.action === 'edit' ? 'b-warn' : 'b-primary'}">${esc(log.action.toUpperCase())} · ${esc(log.entityType)}</span><span class="muted" style="font-size:11px">${formatDateShort(log.createdAt)}</span></div>
-            <div style="font-size:13px">${esc(log.summary)}</div>
+            <div style="font-size:12.5px">${esc(log.summary)}</div>
           </div>
-        `).join(''))}
+        `).join('')}</div>`)}
   `;
 
   document.getElementById('htMatches').onclick = () => { historyTab = 'matches'; render(); };
@@ -1602,10 +1598,10 @@ function openTrashModal() {
       <div class="modal-head">
         <h3>Thùng rác khôi phục (${total})</h3>
         ${total > 0 ? '<button class="chip dense neg" id="purgeBtn" type="button">Dọn &gt;30 ngày</button>' : ''}
-        <button class="icon-btn" id="mClose" type="button">✕</button>
+        <button class="icon-btn" id="mClose" type="button">${ICON.close()}</button>
       </div>
       <div class="modal-body">
-        ${total === 0 ? '<div class="empty"><div class="empty-ico">✅</div><strong>Thùng rác trống</strong></div>' : `
+        ${total === 0 ? '<div class="empty"><strong>Thùng rác trống</strong><span>Không có mục nào đang chờ khôi phục.</span></div>' : `
           ${delM.map((m) => `<div class="card card-row" style="padding:10px 12px"><div style="flex:1"><strong>Bàn: ${esc(m.title)}</strong></div><button class="chip dense active" data-res-m="${m.id}" type="button">Khôi phục</button></div>`).join('')}
           ${delR.map((r) => `<div class="card card-row" style="padding:10px 12px"><div style="flex:1"><strong>Ván #${r.roundNumber}</strong><div class="muted" style="font-size:11px">Khôi phục tự cộng lại điểm</div></div><button class="chip dense active" data-res-r="${r.id}" type="button">Khôi phục</button></div>`).join('')}
           ${delD.map((d) => `<div class="card card-row" style="padding:10px 12px"><div style="flex:1"><strong>Khoản nợ: ${fmt(d.principalAmount)}</strong><div class="muted" style="font-size:11px">${esc(d.note || '')}</div></div><button class="chip dense active" data-res-d="${d.id}" type="button">Khôi phục</button></div>`).join('')}
@@ -1638,29 +1634,29 @@ function renderPlayers(root) {
     <div class="top-row">
       <div>
         <h1 class="page-title">Người chơi</h1>
-        <div class="page-sub">${active.length} người · Hỗ trợ ảnh đại diện lưu offline</div>
+        <div class="page-sub">${active.length} hồ sơ</div>
       </div>
-      <button class="icon-btn solid" id="addPlyBtn" type="button">+</button>
+      <button class="icon-btn primary-fill" id="addPlyBtn" aria-label="Thêm người chơi" type="button">${ICON.userPlus()}</button>
     </div>
     <div class="hscroll">
       <button class="chip ${playerGroupFilter === 'all' ? 'active' : ''}" data-gf="all" type="button">Tất cả</button>
       ${db.groups.map((g) => `<button class="chip ${playerGroupFilter === g.id ? 'active' : ''}" data-gf="${g.id}" type="button">${esc(g.name)}</button>`).join('')}
     </div>
     ${visible.length === 0
-      ? `<div class="empty"><div class="empty-ico">👥</div><strong>Chưa có người chơi</strong><span class="sec">Thêm tên và ảnh đại diện của bạn bè để tạo bàn nhanh.</span><button class="btn btn-primary btn-sm" id="emptyAddPly" type="button">+ Thêm người chơi</button></div>`
-      : visible.map((p) => {
+      ? `<div class="group"><div class="empty"><strong>Chưa có người chơi</strong><span>Thêm tên và ảnh để tạo bàn nhanh hơn.</span><button class="btn btn-primary btn-sm" id="emptyAddPly" type="button">${ICON.plus('ico ico-sm')} Thêm người chơi</button></div></div>`
+      : `<div class="group">${visible.map((p) => {
           const grp = db.groups.find((g) => g.id === p.groupId);
           return `
-            <div class="card card-row ${p.isMe ? 'card-gold' : ''}" data-edit-ply="${p.id}" style="cursor:pointer">
-              ${avatarHtml(p.name, p.avatarUri, p.colorHex, 48, p.isMe ? '#B8862D' : null)}
+            <div class="group-item" data-edit-ply="${p.id}">
+              ${avatarHtml(p.name, p.avatarUri, p.colorHex, 42, p.isMe ? '#8F6419' : null)}
               <div style="flex:1;min-width:0">
-                <div class="row"><strong>${esc(p.name)}</strong>${p.isMe ? '<span class="badge b-gold">Tôi ★</span>' : ''}</div>
+                <div class="row"><strong>${esc(p.name)}</strong>${p.isMe ? '<span class="badge b-gold">Tôi</span>' : ''}</div>
                 <div class="muted" style="font-size:12px">${p.nickname ? `${esc(p.nickname)} · ` : ''}${grp ? esc(grp.name) : 'Chưa phân nhóm'}</div>
               </div>
-              <span>✏️</span>
+              <span class="muted">${ICON.chevron('ico ico-sm')}</span>
             </div>
           `;
-        }).join('')}
+        }).join('')}</div>`}
   `;
 
   document.getElementById('addPlyBtn').onclick = () => openPlayerModal(null);
@@ -1684,12 +1680,12 @@ function openPlayerModal(existing = null) {
 
   function draw() {
     const sheet = openModal(`
-      <div class="modal-head"><h3>${existing ? 'Sửa người chơi' : 'Thêm người chơi mới'}</h3><button class="icon-btn" id="mClose" type="button">✕</button></div>
+      <div class="modal-head"><h3>${existing ? 'Sửa người chơi' : 'Thêm người chơi'}</h3><button class="icon-btn" id="mClose" type="button">${ICON.close()}</button></div>
       <div class="modal-body">
         <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
           ${avatarHtml(st.name || 'AB', st.avatarUri, st.colorHex, 82, st.isMe ? '#B8862D' : null)}
           <div class="row">
-            <button class="chip active" id="pickPhotoBtn" type="button">📷 Chọn / Chụp ảnh</button>
+            <button class="chip active" id="pickPhotoBtn" type="button" style="display:inline-flex;align-items:center;gap:6px">${ICON.camera('ico ico-sm')} Chọn / Chụp ảnh</button>
             ${st.avatarUri ? '<button class="chip neg" id="rmPhotoBtn" type="button">Gỡ ảnh</button>' : ''}
           </div>
         </div>
@@ -1769,46 +1765,61 @@ function renderSettings(root) {
   root.innerHTML = `
     <h1 class="page-title">Cài đặt</h1>
 
-    <div class="banner-install">
-      <span>📲 Cài lên iPhone: <strong>Safari → Chia sẻ (⬆) → Thêm vào Màn hình chính</strong></span>
-      <button class="chip dense active" id="stInstallBtn" type="button">Cài</button>
+    <div class="install-strip">
+      <span>iPhone: <strong>Safari → Chia sẻ → Thêm vào MH chính</strong></span>
+      <button class="btn btn-primary btn-sm" id="stInstallBtn" type="button">Cài app</button>
     </div>
 
     <div class="sec-label">Giao diện</div>
-    <div class="card">
-      <strong>Chế độ màu</strong>
-      <div class="segment">
-        ${[['light', 'Sáng'], ['dark', 'Tối'], ['system', 'Theo máy']].map(([id, lbl]) => `<button class="seg-btn ${s.themeMode === id ? 'active' : ''}" data-tm="${id}" type="button">${lbl}</button>`).join('')}
-      </div>
-      <label class="toggle-row"><span>Chế độ chữ lớn (+15%)</span><input type="checkbox" class="switch" id="stLarge" ${s.largeText ? 'checked' : ''} /></label>
-      <label class="toggle-row"><span>Hiển thị rút gọn (10k thay vì 10.000)</span><input type="checkbox" class="switch" id="stCompact" ${s.compactNumbers ? 'checked' : ''} /></label>
-    </div>
-
-    <div class="sec-label">Mức tiền / điểm nhanh</div>
-    <div class="card">
-      <div class="between">
-        <div>
-          <strong>Bộ nút chọn nhanh</strong>
-          <div class="muted" style="font-size:12px">${s.quickAmounts.map((n) => chipLabel(n)).join(' · ')}</div>
+    <div class="group">
+      <div class="group-item static" style="flex-direction:column;align-items:stretch;gap:8px">
+        <strong style="font-size:13.5px">Chế độ màu</strong>
+        <div class="segment">
+          ${[['light', 'Sáng'], ['dark', 'Tối'], ['system', 'Theo máy']].map(([id, lbl]) => `<button class="seg-btn ${s.themeMode === id ? 'active' : ''}" data-tm="${id}" type="button">${lbl}</button>`).join('')}
         </div>
-        <button class="chip dense active" id="stEditChips" type="button">Chỉnh</button>
+      </div>
+      <label class="group-item static between"><span>Chữ lớn (+14%)</span><input type="checkbox" class="switch" id="stLarge" ${s.largeText ? 'checked' : ''} /></label>
+      <label class="group-item static between"><span>Rút gọn số (10k thay vì 10.000)</span><input type="checkbox" class="switch" id="stCompact" ${s.compactNumbers ? 'checked' : ''} /></label>
+    </div>
+
+    <div class="sec-label">Mức tiền nhanh</div>
+    <div class="group">
+      <div class="group-item" id="stEditChips">
+        <div style="flex:1">
+          <strong style="font-size:13.5px">Bộ nút chọn nhanh</strong>
+          <div class="muted tnum" style="font-size:12px">${s.quickAmounts.map((n) => chipLabel(n)).join(' · ')}</div>
+        </div>
+        <span class="muted">${ICON.chevron('ico ico-sm')}</span>
       </div>
     </div>
 
-    <div class="sec-label">Dữ liệu &amp; Cài đặt</div>
-    <div class="card">
-      <button class="btn btn-outline btn-sm btn-block" id="stExport" type="button">☁️ Sao lưu JSON (gồm cả ảnh đại diện)</button>
-      <button class="btn btn-soft btn-sm btn-block" id="stImport" type="button">📥 Khôi phục từ tệp JSON</button>
-      <a class="btn btn-primary btn-sm btn-block" href="${APK_URL}" rel="noopener">⬇ Tải APK Android (47.97 MB)</a>
+    <div class="sec-label">Dữ liệu &amp; Tải xuống</div>
+    <div class="group">
+      <div class="group-item" id="stExport">
+        <span class="sec">${ICON.upload('ico')}</span>
+        <div style="flex:1"><strong style="font-size:13.5px">Sao lưu JSON</strong><div class="muted" style="font-size:11.5px">Lưu bàn chơi, sổ nợ và ảnh đại diện</div></div>
+        <span class="muted">${ICON.chevron('ico ico-sm')}</span>
+      </div>
+      <div class="group-item" id="stImport">
+        <span class="sec">${ICON.download('ico')}</span>
+        <div style="flex:1"><strong style="font-size:13.5px">Khôi phục từ tệp JSON</strong></div>
+        <span class="muted">${ICON.chevron('ico ico-sm')}</span>
+      </div>
+      <a class="group-item" href="${APK_URL}" rel="noopener" style="text-decoration:none;color:inherit">
+        <span style="color:var(--primary)">${ICON.download('ico')}</span>
+        <div style="flex:1"><strong style="font-size:13.5px;color:var(--primary)">Tải bản Android APK</strong><div class="muted" style="font-size:11.5px">47.97 MB · v1.0.0</div></div>
+        <span class="muted">${ICON.chevron('ico ico-sm')}</span>
+      </a>
     </div>
 
     <div class="sec-label">Giới thiệu</div>
-    <div class="card" style="text-align:center;align-items:center;gap:4px;padding:20px">
-      <strong style="color:var(--primary);font-size:18px">Ghi Điểm Bài Pro</strong>
-      <strong>Phát triển bởi Nguyễn Đức Ngọc</strong>
-      <span class="sec" style="font-size:12px">Bản quyền © 2026 Nguyễn Đức Ngọc</span>
-      <span class="muted" style="font-size:11px">PWA v2.0 (Full Feature Parity) · APK v1.0.0 · vn.ghidiem.bai</span>
-      <a class="chip dense" style="margin-top:6px;text-decoration:none" href="https://github.com/ngochdusi/ghidiem/releases" target="_blank" rel="noopener">GitHub Releases</a>
+    <div class="group">
+      <div class="group-item static" style="flex-direction:column;align-items:center;text-align:center;gap:3px;padding:18px">
+        <strong style="font-size:16px">Ghi Điểm Bài Pro</strong>
+        <span class="sec" style="font-size:13px">Phát triển bởi Nguyễn Đức Ngọc</span>
+        <span class="muted" style="font-size:11.5px">Bản quyền © 2026 Nguyễn Đức Ngọc</span>
+        <span class="muted" style="font-size:11px;margin-top:4px">vn.ghidiem.bai · Web v4 / APK v1.0.0</span>
+      </div>
     </div>
   `;
 
